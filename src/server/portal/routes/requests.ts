@@ -9,6 +9,7 @@ import {
   markPortalRequestPlaywrightFailed,
   markPortalRequestDuplicate,
   getPortalRequestsByAccount,
+  findOpenResumeRequestId,
 } from '../db';
 import { serialService } from '../../../main/services/serial.service';
 import { cancelService } from '../../../main/services/cancel.service';
@@ -283,6 +284,13 @@ router.post('/renewal-resume', requirePortalAuth, requireCsrf, async (req: Reque
     return;
   }
   const { serial } = resolved;
+
+  // One open resume request per serial — a second click (or a second linked account) reuses it.
+  const openId = findOpenResumeRequestId(serial.serial_number);
+  if (openId !== null) {
+    res.json({ ok: true, request_id: openId, status: 'already_requested' });
+    return;
+  }
 
   const requestId = createPortalRequest({
     account_id: accountId,

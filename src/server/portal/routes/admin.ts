@@ -20,6 +20,8 @@ import {
   isSerialLinked,
   isPlaceholderCustomerName,
   createAccountLink,
+  closePendingStopRequestsForSerial,
+  resolveInboundStopCandidatesForSerial,
   type PortalRequestType,
   type PortalRequestStatus,
 } from '../db';
@@ -349,6 +351,7 @@ router.patch('/requests/:id/decide', async (req: Request, res: Response) => {
 
   // 승인 처리
   let cancelUnverified = false;
+  let resumeNeedsManual = false;
   if (request.type === 'renewal_stop' && request.target_serial) {
     const serial = serialService.getBySerialNumber(request.target_serial);
     if (!serial) {
@@ -437,6 +440,50 @@ router.patch('/requests/:id/decide', async (req: Request, res: Response) => {
         }),
       });
     }
+  } else if (request.type === 'renewal_resume' && request.target_serial) {
+    // Resume approved → clear the stop flag so the D-1 auto-cancel and limbo crons skip the serial,
+    // and close the other paths that cancel regardless of the flag (see db.ts).
+    const serial = serialService.getBySerialNumber(request.target_serial);
+    if (!serial) {
+      res.status(400).json({ error: `시리얼을 찾을 수 없습니다: ${request.target_serial}` });
+      return;
+    }
+    const wasStopped = serial.renewal_stop_requested === 1;
+    serialService.setStopRequested(
+      serial.id,
+      false,
+      `portal-req-${id}`,
+      'manual',
+      pickLang({
+        ko: `관리자 승인 — 포털 갱신 재개 신청 #${id}에 따라 중단 요청 해제`,
+        en: `Manager approved — stop request cleared per portal renewal-resume request #${id}`,
+        ja: `管理者承認 — ポータル更新再開申請 #${id}により停止リクエスト解除`,
+      }),
+    );
+    const closedStops = closePendingStopRequestsForSerial(serial.serial_number);
+    const resolvedMails = resolveInboundStopCandidatesForSerial(serial.id, serial.serial_number);
+
+    // A cancelled/expired serial is not revived by clearing a DB flag — the subscription has to be
+    // restored on the Exocad site by hand.
+    resumeNeedsManual = serial.status !== 'active';
+    logActivity({
+      serial_id: serial.id, action: 'system', actor: 'manual',
+      severity: resumeNeedsManual ? 'warn' : 'info', trigger_id: `portal-req-${id}`,
+      details: pickLang({
+        ko: `포털 갱신 재개 신청(#${id}) 관리자 승인 — 시리얼: ${serial.serial_number}, 중단요청 ${wasStopped ? '해제' : '없음'}`
+          + (closedStops ? `, 대기 중 중단신청 ${closedStops}건 종료` : '')
+          + (resolvedMails ? `, 미처리 중단메일 ${resolvedMails}건 처리완료` : '')
+          + (resumeNeedsManual ? ` — 시리얼 상태 "${serial.status}": Exocad 사이트에서 재구독 필요(수동)` : ''),
+        en: `Portal renewal-resume request (#${id}) approved — serial: ${serial.serial_number}, stop flag ${wasStopped ? 'cleared' : 'was not set'}`
+          + (closedStops ? `, closed ${closedStops} pending stop request(s)` : '')
+          + (resolvedMails ? `, resolved ${resolvedMails} unprocessed stop mail(s)` : '')
+          + (resumeNeedsManual ? ` — serial status "${serial.status}": restore the subscription on the Exocad site manually` : ''),
+        ja: `ポータル更新再開申請(#${id})承認 — シリアル: ${serial.serial_number}, 停止リクエスト${wasStopped ? '解除' : 'なし'}`
+          + (closedStops ? `, 保留中の停止申請${closedStops}件を終了` : '')
+          + (resolvedMails ? `, 未処理の停止メール${resolvedMails}件を処理済み` : '')
+          + (resumeNeedsManual ? ` — シリアル状態「${serial.status}」: Exocadサイトで再購読が必要(手動)` : ''),
+      }),
+    });
   } else if (request.type === 'credit') {
     // 승인 시점에 지정된 메일 주소로 발주서(청구용) 메일 발송 — 자동배분 토글과 무관하게 항상 발송.
     // (자동배분 성공 시에도 동일 함수가 자동승인 경로에서 호출됨 — automation.service.ts 참조)
@@ -451,12 +498,11 @@ router.patch('/requests/:id/decide', async (req: Request, res: Response) => {
       }),
     });
   }
-  // renewal_resume: DB 상태만 approved로 변경 (관리자 수동 처리)
 
   // clearNote=true: 이전 시도가 실패해 note='playwright_failed_manual'로 남아 있던 경우
   // 재승인이 성공하면 note를 지워 UI의 "취소 실패/재시도" 상태에서 벗어나게 한다.
   updatePortalRequestStatus(id, 'approved', true);
-  res.json({ ok: true, status: cancelUnverified ? 'playwright_unverified' : 'approved' });
+  res.json({ ok: true, status: cancelUnverified ? 'playwright_unverified' : resumeNeedsManual ? 'resume_needs_manual' : 'approved' });
 });
 
 // PATCH /portal/admin/requests/:id/dismiss — Playwright 취소 실패(cancel failed) 신청을 매니저가

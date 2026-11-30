@@ -323,6 +323,47 @@ export function markPortalRequestDuplicate(id: number): void {
   emitPortalRequestChanged();
 }
 
+// ── 갱신 재개 승인 ──────────────────────────────────────────────────────────────
+// Approving a resume must also neutralise every other path that would still cancel the serial at
+// expiry: the portal failsafe (pending renewal_stop request + D-1/D0) and the inbound-mail failsafe
+// (unprocessed stop_request_candidate). Both ignore the serial's stop flag.
+
+/** Close pending renewal_stop requests for the serial (superseded by the approved resume). */
+export function closePendingStopRequestsForSerial(serialNumber: string): number {
+  const result = getDb()
+    .prepare(
+      `UPDATE portal_requests SET status = 'user_cancelled', note = 'superseded_by_resume', processed_at = ?
+        WHERE type = 'renewal_stop' AND status IN ('pending', 'manager_review') AND LOWER(target_serial) = LOWER(?)`,
+    )
+    .run(getNowTimestampString(), serialNumber);
+  if (result.changes > 0) emitPortalRequestChanged();
+  return result.changes;
+}
+
+/** Mark unprocessed inbound stop-request candidates for the serial as handled. */
+export function resolveInboundStopCandidatesForSerial(serialId: number, serialNumber: string): number {
+  return getDb()
+    .prepare(
+      `UPDATE inbound_mails SET processed = 1, linked_serial_id = COALESCE(linked_serial_id, ?)
+        WHERE classification = 'stop_request_candidate' AND processed = 0
+          AND (linked_serial_id = ? OR (linked_serial_id IS NULL AND LOWER(extracted_serial) = LOWER(?)))`,
+    )
+    .run(serialId, serialId, serialNumber).changes;
+}
+
+/** An open (not yet decided) renewal_resume request for the serial, if any. */
+export function findOpenResumeRequestId(serialNumber: string): number | null {
+  const row = getDb()
+    .prepare(
+      `SELECT id FROM portal_requests
+        WHERE type = 'renewal_resume' AND status IN ('pending', 'manager_review', 'cancel_requested')
+          AND LOWER(target_serial) = LOWER(?)
+        ORDER BY id ASC LIMIT 1`,
+    )
+    .get(serialNumber) as { id: number } | undefined;
+  return row?.id ?? null;
+}
+
 // ── 크레딧 자동배분 ─────────────────────────────────────────────────────────────
 
 /** 5분 유예기간이 지났고 아직 배분을 시작하지 않은 크레딧 신청 목록 (오래된 순). */

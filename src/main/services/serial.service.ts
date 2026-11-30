@@ -589,11 +589,12 @@ export class SerialService {
         'UPDATE serials SET renewal_stop_requested = 0, stop_requested_at = NULL, updated_at = ? WHERE id = ?'
       ).run(now, id);
       this.logActivity(id, 'stop_cleared', actor,
-        { renewal_stop_requested: [1, 0] }, pickLang({
+        { renewal_stop_requested: [1, 0] }, details || pickLang({
           ko: '갱신 중단 요청 해제됨',
           en: 'Renewal stop request cleared',
           ja: '更新停止リクエスト解除',
-        }));
+        }),
+        trigger_id);
     }
     return this.getById(id);
   }
