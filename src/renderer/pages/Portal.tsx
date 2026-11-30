@@ -231,6 +231,8 @@ export default function Portal() {
         showToast(t(lang, 'portal_toast_cancel_failed'), 'warn');
       } else if (res?.status === 'playwright_unverified') {
         showToast(t(lang, 'portal_toast_cancel_unverified'), 'warn');
+      } else if (res?.status === 'resume_needs_manual') {
+        showToast(t(lang, 'portal_toast_resume_needs_manual'), 'warn');
       } else {
         showToast(t(lang, 'portal_toast_approved'));
       }

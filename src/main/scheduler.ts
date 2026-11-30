@@ -532,6 +532,14 @@ async function retryFailedCancellations() {
   logger.info(`[Retry] retrying error/timeout failures (${actualFailures.length})`);
   
   for (const fail of actualFailures) {
+    // The stop request may have been withdrawn since the failed attempt (e.g. a portal renewal-resume
+    // approved in between) — never cancel a serial whose stop flag is no longer set.
+    const current = serialService.getBySerialNumber(fail.serial_number);
+    if (!current || !current.renewal_stop_requested || current.status === 'cancelled') {
+      fail.error = `[재시도 생략] ${!current ? '시리얼 없음' : current.status === 'cancelled' ? '이미 취소됨' : '중단 요청 해제됨'}`;
+      logger.info(`[Retry] skipped (${fail.error}): ${fail.serial_number}`);
+      continue;
+    }
     logger.info(`[Retry] retry started: ${fail.serial_number}`);
     try {
       const result = await cancelService.cancelSubscription(fail.serial_number, true);
