@@ -27,6 +27,7 @@ export function buildSerialTemplateVars(
       TODAY: todayStr,
       DEALER: 'Sample Dealer',
       SALES_MANAGER: 'Sample Manager',
+      NOTICE: 'Sample notice',
       ...extraVars,
     };
   }
@@ -42,6 +43,7 @@ export function buildSerialTemplateVars(
     TODAY: todayStr,
     DEALER: serial.customer.dealer,
     SALES_MANAGER: serial.customer.sales_manager,
+    NOTICE: serial.notice ?? '',
     ...extraVars,
   };
 }

@@ -75,6 +75,7 @@ export interface Serial {
   main_product: string;
   modules: string;          // JSON string[]
   notes: string;
+  notice: string;           // customer-facing notice, mail variable {{NOTICE}}
   renewal_stop_requested: number;   // 0 | 1 (SQLite BOOLEAN)
   stop_requested_at: string | null;
   activated_at: string | null;
@@ -311,6 +312,7 @@ export interface SerialInput {
   modules?: string[];
   add_ons?: AddOn[];
   notes?: string;
+  notice?: string;
   status?: Serial['status'];
   renewal_stop_requested?: boolean | number;
 }

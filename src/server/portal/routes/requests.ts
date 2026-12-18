@@ -227,6 +227,7 @@ router.post('/renewal-stop', requirePortalAuth, requireCsrf, async (req: Request
       NAME: account.name,
       SERIAL: serial.serial_number,
       REQUEST_ID: String(requestId),
+      NOTICE: serial.notice || '',
       AUTO_APPLIED: autoApplied ? 'true' : 'false',
     }).catch(() => {});
   }
@@ -314,6 +315,7 @@ router.post('/renewal-resume', requirePortalAuth, requireCsrf, async (req: Reque
       NAME: account.name,
       SERIAL: serial.serial_number,
       REQUEST_ID: String(requestId),
+      NOTICE: serial.notice || '',
       INCLUDE_QUOTE: include_quote === 'true' ? 'true' : 'false',
     }).catch(() => {});
   }

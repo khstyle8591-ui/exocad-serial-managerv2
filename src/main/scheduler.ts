@@ -726,6 +726,7 @@ function buildExpiryNoticeVars(serial: SerialWithCustomer | null, today: string)
       TODAY: today,
       DEALER: 'Sample Dealer',
       SALES_MANAGER: 'Sample Manager',
+      NOTICE: 'Sample notice',
     };
   }
 
@@ -740,6 +741,7 @@ function buildExpiryNoticeVars(serial: SerialWithCustomer | null, today: string)
     TODAY: today,
     DEALER: serial.customer.dealer,
     SALES_MANAGER: serial.customer.sales_manager,
+    NOTICE: serial.notice ?? '',
   };
 }
 

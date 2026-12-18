@@ -32,23 +32,24 @@ const VARS: { key: string; labelKey: TranslationKey }[] = [
   { key: 'DETECTED_SERIAL', labelKey: 'var_detected_serial' },
   { key: 'RESPONSE_ERRORS', labelKey: 'var_response_errors' },
   { key: 'REPLY_TEMPLATE', labelKey: 'var_reply_template' },
+  { key: 'NOTICE', labelKey: 'label_notice' },
 ];
 
-/** Built-in template code -> variable keys actually used in its subject/body. */
+/** Built-in template code -> variable keys offered as chips (used in its subject/body, plus NOTICE on serial-based mails). */
 const TEMPLATE_CODE_VARS: Record<string, string[]> = {
-  renewal_reminder: ['CUSTOMER_NAME', 'SERIAL_NUMBER', 'MAIN_PRODUCT', 'MODULES', 'EXPIRY_DATE', 'SALES_MANAGER'],
-  expiry_notice: ['CUSTOMER_NAME', 'SERIAL_NUMBER', 'EXPIRY_DATE', 'MAIN_PRODUCT', 'MODULES', 'SALES_MANAGER'],
-  stop_expiry_reminder: ['CUSTOMER_NAME', 'SERIAL_NUMBER', 'EXPIRY_DATE', 'MAIN_PRODUCT', 'MODULES', 'SALES_MANAGER'],
-  stop_request_received: ['CUSTOMER_NAME', 'SERIAL_NUMBER', 'MAIN_PRODUCT', 'EXPIRY_DATE', 'TODAY', 'SALES_MANAGER'],
+  renewal_reminder: ['CUSTOMER_NAME', 'SERIAL_NUMBER', 'MAIN_PRODUCT', 'MODULES', 'EXPIRY_DATE', 'SALES_MANAGER', 'NOTICE'],
+  expiry_notice: ['CUSTOMER_NAME', 'SERIAL_NUMBER', 'EXPIRY_DATE', 'MAIN_PRODUCT', 'MODULES', 'SALES_MANAGER', 'NOTICE'],
+  stop_expiry_reminder: ['CUSTOMER_NAME', 'SERIAL_NUMBER', 'EXPIRY_DATE', 'MAIN_PRODUCT', 'MODULES', 'SALES_MANAGER', 'NOTICE'],
+  stop_request_received: ['CUSTOMER_NAME', 'SERIAL_NUMBER', 'MAIN_PRODUCT', 'EXPIRY_DATE', 'TODAY', 'SALES_MANAGER', 'NOTICE'],
   missing_info_request: ['CUSTOMER_NAME', 'MISSING_FIELDS', 'RECEIVED_SUBJECT', 'DETECTED_SERIAL'],
   invalid_cancellation_response: ['CUSTOMER_NAME', 'RESPONSE_ERRORS', 'DETECTED_SERIAL', 'RECEIVED_SUBJECT', 'REPLY_TEMPLATE'],
   portal_reset_password: ['NAME', 'RESET_URL'],
-  portal_renewal_stop_confirm: ['NAME', 'SERIAL', 'REQUEST_ID', 'TODAY'],
-  portal_renewal_resume_confirm: ['NAME', 'SERIAL', 'REQUEST_ID', 'INCLUDE_QUOTE', 'TODAY'],
-  manual_renewal_confirm: ['CUSTOMER_NAME', 'SERIAL_NUMBER', 'MAIN_PRODUCT', 'PREVIOUS_EXPIRY_DATE', 'EXPIRY_DATE', 'SALES_MANAGER'],
+  portal_renewal_stop_confirm: ['NAME', 'SERIAL', 'REQUEST_ID', 'TODAY', 'NOTICE'],
+  portal_renewal_resume_confirm: ['NAME', 'SERIAL', 'REQUEST_ID', 'INCLUDE_QUOTE', 'TODAY', 'NOTICE'],
+  manual_renewal_confirm: ['CUSTOMER_NAME', 'SERIAL_NUMBER', 'MAIN_PRODUCT', 'PREVIOUS_EXPIRY_DATE', 'EXPIRY_DATE', 'SALES_MANAGER', 'NOTICE'],
   portal_credit_notify_admin: ['REQUEST_ID', 'CUSTOMER_NAME', 'ADDRESS', 'ACCOUNT_NAME', 'LOGIN_ID', 'EMAIL', 'EXOCAD_ID', 'PACKAGE_LABEL', 'PACKAGE_QTY', 'PACKAGE_PRICE', 'TODAY'],
   portal_credit_confirm: ['NAME', 'PACKAGE_LABEL', 'EXOCAD_ID', 'REQUEST_ID', 'TODAY'],
-  cancel_confirmation: ['CUSTOMER_NAME', 'SERIAL_NUMBER', 'MAIN_PRODUCT', 'TODAY'],
+  cancel_confirmation: ['CUSTOMER_NAME', 'SERIAL_NUMBER', 'MAIN_PRODUCT', 'TODAY', 'NOTICE'],
 };
 
 interface Props {

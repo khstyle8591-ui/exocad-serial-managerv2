@@ -219,6 +219,12 @@ export default function SerialDetail({ serialId, onBack, onUpdated, onDeleted }:
         </Card>
       )}
 
+      {serial.notice && (
+        <Card title={t(lang, 'label_notice')} style={{ marginTop: 16 }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text)', whiteSpace: 'pre-wrap' }}>{serial.notice}</p>
+        </Card>
+      )}
+
       {portalMemo && (
         <Card title={t(lang, 'section_portal_memo')} style={{ marginTop: 16 }}>
           <div style={{
