@@ -10,6 +10,7 @@ interface TemplatePreviewRow {
   purchase_date: string | null;
   main_product: string;
   modules: string;
+  notice: string;
   c_name: string | null;
   c_email: string | null;
   c_dealer: string | null;
@@ -358,7 +359,7 @@ export function previewTemplate(
   if (!template) throw new Error(`Template not found: ${code}`);
 
   const row = getDb().prepare(`
-    SELECT s.serial_number, s.expiry_date, s.purchase_date, s.main_product, s.modules,
+    SELECT s.serial_number, s.expiry_date, s.purchase_date, s.main_product, s.modules, s.notice,
            c.name AS c_name, c.email AS c_email,
            c.dealer AS c_dealer, c.sales_manager AS c_sm, c.address AS c_address
     FROM serials s
@@ -409,6 +410,7 @@ export function previewTemplate(
     RECEIVED_SUBJECT: '（サンプル件名）',
     RESPONSE_ERRORS: '（サンプルエラー内容）',
     REPLY_TEMPLATE: '（サンプル返信テンプレート）',
+    NOTICE: row.notice || '',
   };
 
   return {

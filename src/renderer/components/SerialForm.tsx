@@ -23,6 +23,7 @@ interface FormState {
   main_product: string;
   modules: string[];
   notes: string;
+  notice: string;
   renewal_stop_requested: boolean;
 }
 
@@ -97,6 +98,7 @@ export default function SerialForm({ mode, initial, onSaved, onClose }: Props) {
     main_product:           initial?.main_product ?? '',
     modules:                (() => { try { return JSON.parse(initial?.modules ?? '[]'); } catch { return []; } })(),
     notes:                  initial?.notes ?? '',
+    notice:                 initial?.notice ?? '',
     renewal_stop_requested: (initial?.renewal_stop_requested ?? 0) === 1,
   });
   const [saving, setSaving] = useState(false);
@@ -252,6 +254,7 @@ export default function SerialForm({ mode, initial, onSaved, onClose }: Props) {
         main_product:  form.main_product,
         modules:       form.modules,
         notes:         form.notes,
+        notice:        form.notice,
       };
 
       let result: SerialWithCustomer;
@@ -423,6 +426,11 @@ export default function SerialForm({ mode, initial, onSaved, onClose }: Props) {
           <div>
             <label style={labelStyle}>{t(lang, 'label_notes')}</label>
             <textarea value={form.notes} onChange={e => setF('notes', e.target.value)} style={{ ...inputStyle, height: 60, resize: 'vertical' }} />
+          </div>
+
+          <div>
+            <label style={labelStyle}>{t(lang, 'label_notice')} <span style={{ fontWeight: 400, color: 'var(--text3)' }}>{'{{NOTICE}}'}</span></label>
+            <textarea value={form.notice} onChange={e => setF('notice', e.target.value)} style={{ ...inputStyle, height: 60, resize: 'vertical' }} />
           </div>
         </div>
 

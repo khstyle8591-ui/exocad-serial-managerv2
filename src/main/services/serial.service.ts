@@ -340,9 +340,9 @@ export class SerialService {
       .prepare(
         `INSERT INTO serials
           (serial_number, customer_id, purchase_date, expiry_date, status,
-           engine_build, version, main_product, modules, notes, renewal_stop_requested,
+           engine_build, version, main_product, modules, notes, notice, renewal_stop_requested,
            stop_requested_at, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         input.serial_number,
@@ -355,6 +355,7 @@ export class SerialService {
         input.main_product || '',
         modulesJson,
         input.notes || '',
+        input.notice || '',
         stopRequested,
         stopRequested ? now : null,
         now,
@@ -462,6 +463,7 @@ export class SerialService {
     if (input.modules !== undefined) { fields.push('modules = ?'); values.push(JSON.stringify(input.modules)); }
     else if (input.add_ons !== undefined) { fields.push('modules = ?'); values.push(JSON.stringify(input.add_ons.map((a: AddOn) => a.name))); }
     if (input.notes !== undefined) { fields.push('notes = ?'); values.push(input.notes); }
+    if (input.notice !== undefined) { fields.push('notice = ?'); values.push(input.notice); }
     if (input.status !== undefined) { fields.push('status = ?'); values.push(input.status); }
     if (input.renewal_stop_requested !== undefined) {
       const nextStop = toSqliteBoolean(input.renewal_stop_requested);

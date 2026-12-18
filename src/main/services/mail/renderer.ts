@@ -28,6 +28,7 @@ export interface TemplateVars {
   DETECTED_SERIAL?: string;
   RESPONSE_ERRORS?: string;
   REPLY_TEMPLATE?: string;
+  NOTICE?: string;
   [key: string]: string | undefined;
 }
 
@@ -61,6 +62,7 @@ export const TEMPLATE_VARIABLE_NAMES = [
   'DETECTED_SERIAL',
   'RECEIVED_SUBJECT',
   'REPLY_TEMPLATE',
+  'NOTICE',
 ] as const;
 
 export type TemplateVarName = (typeof TEMPLATE_VARIABLE_NAMES)[number];

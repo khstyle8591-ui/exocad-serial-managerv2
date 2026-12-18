@@ -27,6 +27,7 @@ const SERIAL_INPUT_KEYS = new Set<keyof SerialInput>([
   'modules',
   'add_ons',
   'notes',
+  'notice',
   'status',
   'renewal_stop_requested',
 ]);
@@ -128,6 +129,7 @@ export function parseSerialUpdateInput(value: unknown): Partial<SerialInput> {
       case 'version':
       case 'main_product':
       case 'notes':
+      case 'notice':
         (clean as Record<string, unknown>)[key] = optionalString(v, key);
         break;
       case 'expiry_date':

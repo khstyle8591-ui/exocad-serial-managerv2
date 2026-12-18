@@ -5,7 +5,7 @@ import { logger } from './utils/logger';
 
 let db: Database.Database;
 
-export const CURRENT_SCHEMA_VERSION = 17;
+export const CURRENT_SCHEMA_VERSION = 18;
 
 type Migration = {
   version: number;
@@ -560,6 +560,15 @@ function addSerialMailToggleColumns(): void {
   logger.info('[DB] Migration complete: serials mail toggle columns added');
 }
 
+// Customer-facing notice per serial, separate from internal notes.
+// Exposed to mail templates as {{NOTICE}}.
+function addSerialNoticeColumn(): void {
+  const columns = db.prepare('PRAGMA table_info(serials)').all() as { name: string }[];
+  if (!columns.some(c => c.name === 'notice'))
+    db.exec(`ALTER TABLE serials ADD COLUMN notice TEXT NOT NULL DEFAULT ''`);
+  logger.info('[DB] Migration complete: serials notice column added');
+}
+
 function createCustomerCreditLogsTable(): void {
   db.exec(`
     CREATE TABLE IF NOT EXISTS customer_credit_logs (
@@ -663,6 +672,11 @@ const migrations: Migration[] = [
     version: 17,
     name: 'portal_serial_memos table',
     run: createPortalSerialMemosTable,
+  },
+  {
+    version: 18,
+    name: 'serials notice column',
+    run: addSerialNoticeColumn,
   },
 ];
 
@@ -770,6 +784,7 @@ function createTables(): void {
       main_product           TEXT NOT NULL DEFAULT '',
       modules                TEXT NOT NULL DEFAULT '[]',
       notes                  TEXT NOT NULL DEFAULT '',
+      notice                 TEXT NOT NULL DEFAULT '',
       renewal_stop_requested INTEGER NOT NULL DEFAULT 0
         CHECK(renewal_stop_requested IN (0,1)),
       stop_requested_at      TEXT,

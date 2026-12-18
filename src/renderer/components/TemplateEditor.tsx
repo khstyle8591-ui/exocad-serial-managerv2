@@ -159,6 +159,7 @@ export default function TemplateEditor({ template, onSave, onClose }: Props) {
           EMAIL: serial.customer?.email ?? '',
           DETECTED_SERIAL: serial.serial_number,
           PREVIOUS_EXPIRY_DATE: serial.expiry_date ?? '',
+          NOTICE: serial.notice ?? '',
           REQUEST_ID: '1001',
           ACCOUNT_NAME: serial.customer?.name ?? '(サンプルアカウント)',
           LOGIN_ID: 'sample_login',

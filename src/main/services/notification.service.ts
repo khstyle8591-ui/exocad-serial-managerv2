@@ -719,6 +719,7 @@ export class NotificationService {
         EXPIRY_DATE: input.serial.expiry_date || '',
         PROCESSED_AT: renewedAt,
         RENEWAL_TYPE: input.source === 'manual' ? '手動' : '自動',
+        NOTICE: input.serial.notice || '',
       },
       { serial_id: input.serial.id, actor: input.source === 'manual' ? 'manual' : 'auto' },
     );
